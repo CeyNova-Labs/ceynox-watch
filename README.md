@@ -74,7 +74,7 @@ ceynox-watch traces nothing that could not be traced before. It makes the check 
 | [**Compare two versions**](#inspect-a-package-first) of a package | `ceynox-watch --inspect npm:pkg@2.0.0 --against npm:pkg@1.9.0` |
 | [**Inspect a lockfile**](#inspect-a-package-first): which dependencies run code | `ceynox-watch --inspect ./package-lock.json` |
 | [**Compare**](#compare-with-last-time) an install with last time | `ceynox-watch --baseline install.json -- npm ci` |
-| [**Fail a build**](#in-ci) when an install does something new | `uses: CeyNova-Labs/ceynox-watch@v0.2.4` |
+| [**Fail a build**](#in-ci) when an install does something new | `uses: CeyNova-Labs/ceynox-watch@v0.2.5` |
 | [**Share**](#share-a-run) a run as HTML or Markdown | `ceynox-watch --report run.html -- make` |
 
 ## Usage
@@ -136,7 +136,7 @@ A baseline is a small JSON file you can commit. Later runs list what they did th
 ### In CI
 
 ```yaml
-- uses: CeyNova-Labs/ceynox-watch@v0.2.4
+- uses: CeyNova-Labs/ceynox-watch@v0.2.5
   with:
     run: npm ci
     baseline: .github/ceynox-watch.json
