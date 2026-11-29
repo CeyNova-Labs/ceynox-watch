@@ -495,8 +495,10 @@ impl Session {
     }
 
     fn take(&mut self, ev: &Event) {
-        // Our own activity is not what anyone asked about.
-        if ev.pid == self.me {
+        // Our own activity is not what anyone asked about. Dropped events
+        // belong to no process and are recorded under pid 0, which is also
+        // what `me` is when a recording is shown: they are never ours.
+        if ev.pid == self.me && !matches!(ev.what, What::Lost { .. }) {
             return;
         }
         let mut filled;
@@ -587,11 +589,14 @@ impl Session {
             written &= write(file, text);
         }
         if let Some(file) = &opts.write_baseline {
-            // A failed run is not what later runs should look like.
-            if code == 0 {
-                written &= write(file, now.to_json());
-            } else {
+            // A failed run is not what later runs should look like, and
+            // neither is one that was only partly seen.
+            if code != 0 {
                 say(format!("{} was not written, because the command failed", file.to_string_lossy()));
+            } else if self.report.lost > 0 {
+                say(format!("{} was not written, because events were dropped", file.to_string_lossy()));
+            } else {
+                written &= write(file, now.to_json());
             }
         }
         let mut code = if code == 0 && !written { FAILURE } else { code };
@@ -608,6 +613,16 @@ impl Session {
             && !diff.new.is_empty()
         {
             say(format!("failing: {} not in {name} (--fail-on new)", render::count(diff.new.len(), "thing")));
+            code = UNWELCOME;
+        }
+        // What would have failed the run may be among what was dropped, and
+        // the command decides how many events there are. A check it can
+        // switch off is no check, so a run not fully seen does not pass.
+        if (opts.fail_on_flagged || opts.fail_on_new) && self.report.lost > 0 {
+            say(format!(
+                "failing: {} dropped, so the run was not fully seen (--fail-on). Try --buffer-mb with a larger value.",
+                render::count(usize::try_from(self.report.lost).unwrap_or(usize::MAX), "event")
+            ));
             code = UNWELCOME;
         }
         code

@@ -138,7 +138,16 @@ as_dev "ceynox-watch -q --no-summary --fail-on flagged -- sh -c 'echo hi > out.t
 [ $? -eq 0 ] && ok "nothing flagged, nothing failed" || fail "nothing flagged, nothing failed"
 as_dev "ceynox-watch -q --no-summary --baseline $T/missing.json -- true" 2> "$T/missing.err"
 [ $? -eq 125 ] && ok "a missing baseline is an error before anything runs" || fail "missing baseline"
+# Dropped events cannot be forced reliably, so a recording that has some
+# stands in for a run that lost them.
+printf '%s\n' '{"ts":1,"pid":7,"type":"exec","ppid":1,"uid":1000,"exe":"/bin/sh","argv":["sh"],"cwd":"/home/dev/app"}' '{"ts":2,"pid":0,"type":"lost","count":5}' > "$T/lost.jsonl"
+ceynox-watch --view "$T/lost.jsonl" -q --no-summary --fail-on flagged --write-baseline "$T/lost.json" 2> "$T/lost.err"
+[ $? -eq 3 ] && ok "a run that dropped events does not pass --fail-on" || fail "a run that dropped events does not pass --fail-on"
+[ ! -e "$T/lost.json" ] && ok "and leaves no baseline" || fail "and leaves no baseline"
+ceynox-watch --view "$T/lost.jsonl" -q > /dev/null 2>&1
+[ $? -eq 0 ] && ok "without --fail-on it is only a warning" || fail "without --fail-on it is only a warning"
 set -e
+has "$T/lost.err" "the reason is given, and what to try" "failing: 5 events dropped" "--buffer-mb" "lost.json was not written, because events were dropped"
 has "$T/new.err" "what is new is listed" "NEW SINCE base.json" "flagged      read ~/.aws/credentials (AWS credentials) by cat" "destination  example.com:443" "program      curl"
 has "$T/new.err" "and the reason for failing is given" "not in base.json (--fail-on new)"
 has "$T/flag.err" "so is the reason for --fail-on flagged" "failing: 1 thing in the catalog touched"

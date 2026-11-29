@@ -42,7 +42,9 @@ outputs:
     description: Path of the full recording, for `ceynox-watch --view`.
     value: ${{ steps.watch.outputs.recording }}
   baseline:
-    description: Path of this run's baseline. Commit it to compare later runs with this one.
+    description: >-
+      Path of this run's baseline. Commit it to compare later runs with this
+      one. The file is not written when the command failed or events were dropped.
     value: ${{ steps.watch.outputs.baseline }}
 
 runs:

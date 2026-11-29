@@ -15,7 +15,7 @@ What ceynox-watch does not do or cannot see.
 - **Files already open.** A descriptor inherited from outside the watched tree is used without an open being seen.
 - **Amounts over UDP.** Transfer sizes are TCP only, counted when a connection closes. QUIC, and so HTTP/3, is not measured, and a connection still open when watching stops is not in the totals.
 - **Some host names.** On Linux names come from plain DNS over UDP. DNS over HTTPS, or an address hard-coded in a program, shows as an address. On macOS with `--hosts` names also come from the TLS handshake. When two names share an address, the latest wins. A host that redirects DNS to another port with a firewall rule shows addresses only.
-- **Everything, under extreme load.** Events can be dropped. The output says so and says how many. `--buffer-mb` raises the limit.
+- **Everything, under extreme load.** Events can be dropped. The output says so and says how many. `--buffer-mb` raises the limit. A run that dropped any fails `--fail-on` and writes no baseline: what was missed might be what mattered, and the command decides how many events there are.
 
 ## --inspect
 
