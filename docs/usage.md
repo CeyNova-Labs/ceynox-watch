@@ -30,11 +30,11 @@
 |---|---|
 | `--write-baseline <file>` | save what this run did |
 | `--baseline <file>` | say what this run did that an earlier one did not. Takes a baseline, or a `--json` recording |
-| `--fail-on flagged\|new` | exit 3 when the command succeeded but touched the catalog (`flagged`) or did something the baseline lacks (`new`) |
+| `--fail-on flagged\|new` | exit 3 when the command succeeded but touched the catalog (`flagged`) or did something the baseline lacks (`new`). Either also exits 3 when events were dropped, because the run was not fully seen |
 
 ## Exit status
 
-ceynox-watch exits with your command's status. Two values are its own: `125` when ceynox-watch itself failed, and `3` from `--fail-on`. Its output goes to standard error, so pipes and redirections of the command keep working.
+ceynox-watch exits with your command's status. Two values are its own: `125` when ceynox-watch itself failed, and `3` from `--fail-on`. A run that dropped events gets `3` under `--fail-on` whatever was seen, and writes no baseline; `--buffer-mb` is the way out. Its output goes to standard error, so pipes and redirections of the command keep working.
 
 ## Privileges
 
