@@ -49,14 +49,14 @@ impl Proc {
         called.rsplit('/').next().unwrap_or(called)
     }
 
-    /// The command line as typed, more or less.
+    /// The command line for display, with recognizable secrets hidden.
     pub fn command(&self) -> String {
         if self.argv.is_empty() {
             // A process that was only ever seen acting, never starting.
             return if self.exe.is_empty() { "(unidentified process)".into() } else { self.exe.clone() };
         }
         let mut out = String::new();
-        for (i, arg) in self.argv.iter().enumerate() {
+        for (i, arg) in crate::redact::arguments(&self.argv).iter().enumerate() {
             if i > 0 {
                 out.push(' ');
             }
@@ -82,7 +82,7 @@ impl Proc {
                 out.push_str(arg);
             }
         }
-        out
+        crate::redact::command(&out)
     }
 }
 
