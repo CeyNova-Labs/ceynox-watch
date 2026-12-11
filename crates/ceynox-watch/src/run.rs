@@ -839,10 +839,10 @@ pub fn run_command(command: Vec<OsString>, opts: Options) -> i32 {
         say(crate::sensor::macos::NESTED);
     }
     if armed {
-        let title = std::env::var(TITLE_ENV)
-            .ok()
-            .filter(|t| !t.is_empty())
-            .unwrap_or_else(|| command.iter().map(|a| a.to_string_lossy()).collect::<Vec<_>>().join(" "));
+        let title = std::env::var(TITLE_ENV).ok().filter(|t| !t.is_empty()).unwrap_or_else(|| {
+            let arguments: Vec<_> = command.iter().map(|a| a.to_string_lossy()).collect();
+            crate::redact::arguments(&arguments).join(" ")
+        });
         return session.conclude(&Header { title, elapsed_ms, exit }, code, true);
     }
     session.screen.finish();

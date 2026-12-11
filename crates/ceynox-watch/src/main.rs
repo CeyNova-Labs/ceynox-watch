@@ -8,6 +8,7 @@ mod cli;
 mod event;
 mod export;
 mod inspect;
+mod redact;
 mod render;
 mod report;
 mod run;

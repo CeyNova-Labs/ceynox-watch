@@ -96,7 +96,7 @@ fn md(text: &str) -> String {
 pub fn markdown(report: &Report, header: &Header, style: &Style, compared: Compared<'_>) -> String {
     let style = &Style { color: false, ..style.clone() };
     let mut out = String::new();
-    let _ = writeln!(out, "## ceynox-watch: {}\n", code(&clean(&header.title)));
+    let _ = writeln!(out, "## ceynox-watch: {}\n", code(&clean(&crate::redact::command(&header.title))));
 
     let mut facts = Vec::new();
     facts.extend(exit_text(header.exit).map(|e| format!("**{e}**")));
@@ -295,7 +295,7 @@ fn tile(out: &mut String, value: &str, label: &str, hot: bool) {
 
 pub fn html(report: &Report, header: &Header, style: &Style, compared: Compared<'_>) -> String {
     let style = &Style { color: false, ..style.clone() };
-    let title = clean(&header.title);
+    let title = clean(&crate::redact::command(&header.title));
     let groups = render::finding_groups(report, style);
     let peers = peers(report);
     let sent: u64 = report.peers.iter().map(|p| p.sent).sum();
