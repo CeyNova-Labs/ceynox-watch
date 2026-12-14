@@ -70,7 +70,7 @@ The same rules apply to displayed process command lines in a report. This is bes
 ## The GitHub Action
 
 ```yaml
-- uses: CeyNova-Labs/ceynox-watch@v0.2.5
+- uses: CeyNova-Labs/ceynox-watch@v0.2.6
   id: watch
   with:
     run: npm ci
