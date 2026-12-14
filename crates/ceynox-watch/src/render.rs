@@ -442,7 +442,11 @@ pub fn summary(report: &Report, header: &Header, style: &Style) -> String {
     let rule = "─".repeat(style.width.clamp(40, 78).saturating_sub(16));
     let _ = writeln!(out, "\n{}", style.paint(DIM, &format!("── ceynox-watch {rule}")));
 
-    let mut top = format!(" {}  {}", style.paint(BOLD, &fit(&clean(&header.title), 60)), duration(header.elapsed_ms));
+    let mut top = format!(
+        " {}  {}",
+        style.paint(BOLD, &fit(&clean(&crate::redact::command(&header.title)), 60)),
+        duration(header.elapsed_ms)
+    );
     match header.exit {
         Some(Exit::Code(0)) => top.push_str("  exit 0"),
         Some(Exit::Code(c)) => top.push_str(&style.paint(YELLOW, &format!("  exit {c}"))),

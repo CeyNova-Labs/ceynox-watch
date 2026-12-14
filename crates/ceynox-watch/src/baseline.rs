@@ -115,7 +115,8 @@ impl Baseline {
     /// Reduce a finished run. `style.base` decides which paths are shown
     /// as `./...`, so it should be the directory the command started in.
     pub fn of(report: &Report, command: &str, style: &Style) -> Self {
-        let mut b = Self { format: FORMAT, command: render::clean(command), ..Self::default() };
+        let mut b =
+            Self { format: FORMAT, command: render::clean(&crate::redact::command(command)), ..Self::default() };
         for (i, p) in report.procs.iter().enumerate() {
             if p.execed {
                 b.programs.insert(render::who(report, i));

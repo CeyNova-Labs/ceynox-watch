@@ -83,6 +83,24 @@ has "$T/r.md" "the Markdown report has it" '### Worth a look (1)' '### New since
 "$BIN" --view "$T/new.jsonl" --report "$T/r.html" -q > /dev/null 2>&1 || fail "report from a recording"
 has "$T/r.html" "a recording becomes an HTML report" "<!doctype html>" "AWS credentials" "~/.aws/credentials"
 
+echo "shareable commands hide recognizable secrets; recordings keep the arguments"
+for format in md html; do
+  "$BIN" --color never --report "$T/redacted.$format" --write-baseline "$T/redacted-$format.json" \
+    --json "$T/raw-$format.jsonl" -- /usr/bin/true \
+    --token 'ceynox-token-test ceynox-token-tail' '--password=ceynox-password-test ceynox-password-tail' \
+    -H 'Authorization: Bearer ceynox-header-test ceynox-header-tail' \
+    https://user:ceynox-url-test@example.invalid 'API_KEY=ceynox-key-test ceynox-key-tail' \
+    > "$T/redacted-$format.out" 2> "$T/redacted-$format.err" || fail "redacted $format run"
+  for secret in ceynox-token-test ceynox-password-test ceynox-header-test ceynox-url-test ceynox-key-test \
+    ceynox-token-tail ceynox-password-tail ceynox-header-tail ceynox-key-tail; do
+    hasnt "$T/redacted.$format" "$format report hides $secret" "$secret"
+    hasnt "$T/redacted-$format.json" "baseline hides $secret" "$secret"
+    hasnt "$T/redacted-$format.err" "display hides $secret" "$secret"
+    has "$T/raw-$format.jsonl" "recording retains $secret" "$secret"
+  done
+  [ ! -s "$T/redacted-$format.out" ] && ok "redaction adds nothing to stdout" || fail "redaction touched stdout"
+done
+
 echo "exit status passes through"
 set +e
 "$BIN" -q --no-summary --json /dev/null -- /bin/sh -c 'exit 7'; [ $? -eq 7 ] && ok "exit 7" || fail "exit 7"
