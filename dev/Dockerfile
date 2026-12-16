@@ -9,7 +9,7 @@
 # that nightly uses.
 # Pinned by digest, so the toolchain image cannot change underneath a
 # build. Dependabot proposes the new digest when the tag moves.
-FROM rust:1-trixie@sha256:223cc32ddca8f3ee90c436dbc94b6b5f052ea7f9653c5201e9612f08ad7d21b8
+FROM rust:1-trixie@sha256:df62ac7989cb1de3fe91497ed50fdb5148534baafcb75bdabef0a5f7b965f7a2
 
 ARG BPF_TOOLCHAIN=nightly-2026-09-12
 ARG BPF_LINKER_VERSION=0.13.0
