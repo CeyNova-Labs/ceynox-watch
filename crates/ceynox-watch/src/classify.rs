@@ -218,6 +218,8 @@ static RULES: &[Rule] = &[
     flag(Home, ".electrum/wallets/**", Open, Credentials, "Electrum wallet"),
     flag(Home, ".config/Exodus/**", Open, Credentials, "Exodus wallet"),
     flag(Home, "Library/Application Support/Exodus/**", Open, Credentials, "Exodus wallet"),
+    flag(Home, "Nano/wallets.ldb", Open, Credentials, "Nano node wallet"),
+    flag(Home, "Library/Nano/wallets.ldb", Open, Credentials, "Nano node wallet"),
 
     // ---- browsers ----
     flag(Any, "Login Data", Open, Browser, "browser saved logins"),
@@ -624,6 +626,7 @@ mod tests {
         assert!(pats.contains(&"^/Users/sam/\\.config/rclone/rclone\\.conf$".to_string()));
         assert!(pats.contains(&"^/Users/sam/\\.config/sops/age/keys\\.txt$".to_string()));
         assert!(pats.contains(&"^/Users/sam/Library/Application Support/sops/age/keys\\.txt$".to_string()));
+        assert!(pats.contains(&"^/Users/sam/Library/Nano/wallets\\.ldb$".to_string()));
         assert!(pats.contains(&"^(/private)?/etc/shadow$".to_string()));
         assert!(pats.contains(&"/\\.env$".to_string()));
         assert!(pats.contains(&"/[^/]*\\.kdbx$".to_string()));
@@ -692,6 +695,8 @@ mod tests {
             (".config/rclone/rclone.conf", "rclone storage credentials"),
             (".config/sops/age/keys.txt", "age private keys (sops)"),
             ("Library/Application Support/sops/age/keys.txt", "age private keys (sops)"),
+            ("Nano/wallets.ldb", "Nano node wallet"),
+            ("Library/Nano/wallets.ldb", "Nano node wallet"),
         ] {
             for home in ["/home/sam", "/Users/sam", "/srv/homes/dana"] {
                 let path = format!("{home}/{relative}");
@@ -770,6 +775,9 @@ mod tests {
             "/home/sam/.config/sops/age/keys.txt.example",
             "/home/sam/.config/sops/docs/keys.txt",
             "/Users/sam/Library/Application Support/sops/age/README.md",
+            "/home/sam/Nano/data.ldb",
+            "/home/sam/Nano/config-node.toml",
+            "/home/sam/proj/Nano/wallets.ldb",
         ] {
             assert_eq!(what(p, false), None, "{p}");
             assert_eq!(what(p, true), None, "{p} (write)");
