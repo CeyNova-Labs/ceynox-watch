@@ -79,6 +79,17 @@ jobs:
         with:
           binary: stage/ceynox-watch
           run: echo hello > "$RUNNER_TEMP/out.txt"
+      - name: "Action: a baseline that does not exist yet"
+        uses: ./
+        with:
+          binary: stage/ceynox-watch
+          baseline: no-baseline-yet.json
+          fail-on: new
+          run: echo hello > "$RUNNER_TEMP/no-baseline.txt"
+      - name: "Action: that one ran, and wrote a baseline"
+        run: |
+          grep -Fx hello "$RUNNER_TEMP/no-baseline.txt"
+          [ -s "$CEYNOX_WATCH_BASELINE" ] || { echo "no baseline was written"; exit 1; }
       - name: "Action: the same again, compared"
         uses: ./
         with:

@@ -109,7 +109,8 @@ runs:
           else
             echo "::notice::ceynox-watch: there is no baseline at $INPUT_BASELINE yet, so nothing was compared. This run's baseline is in the step's 'baseline' output; commit it there to start comparing."
             # Nothing to compare with, so nothing can be new.
-            fail_on="$(printf '%s' "$fail_on" | tr ',' '\n' | grep -vx new | paste -sd, -)"
+            # grep exits with 1 when that leaves the list empty, which is fine.
+            fail_on="$(printf '%s' "$fail_on" | tr ',' '\n' | { grep -vx new || true; } | paste -sd, -)"
           fi
         fi
         [ -n "$fail_on" ] && args+=(--fail-on "$fail_on")
