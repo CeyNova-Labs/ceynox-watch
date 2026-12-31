@@ -476,15 +476,31 @@ fn package_of(p: &Proc) -> Option<String> {
             return Some(format!("pypi:{name}"));
         }
     }
-    // cargo build scripts: target/<profile>/build/<crate>-<hash>/build-script-build
-    if let Some(dir) = p.exe.strip_suffix("/build-script-build")
-        && let Some((before, krate)) = dir.rsplit_once('/')
-        && before.ends_with("/build")
-    {
-        let name = krate.rsplit_once('-').map_or(krate, |(n, _)| n);
-        return Some(format!("crate:{name}"));
-    }
-    run_from_registry(&p.argv)
+    cargo_build_script(&p.exe).map(|name| format!("crate:{name}")).or_else(|| run_from_registry(&p.argv))
+}
+
+/// Cargo uses the build script's file stem, which need not be "build".
+fn cargo_build_script(path: &str) -> Option<&str> {
+    let (dir, exe) = path.rsplit_once('/')?;
+    let (base, name, hash) = if let Some(stem) = exe.strip_prefix("build-script-") {
+        // .../build/<crate>-<hash>/build-script-<stem>
+        if stem.is_empty() {
+            return None;
+        }
+        let (base, krate) = dir.rsplit_once('/')?;
+        let (name, hash) = krate.rsplit_once('-')?;
+        (base, name, hash)
+    } else {
+        // .../build/<crate>/<hash>/out/build_script_<stem>
+        if exe.strip_prefix("build_script_")?.is_empty() {
+            return None;
+        }
+        let (dir, hash) = dir.strip_suffix("/out")?.rsplit_once('/')?;
+        let (base, name) = dir.rsplit_once('/')?;
+        (base, name, hash)
+    };
+    (base.ends_with("/build") && !name.is_empty() && !hash.is_empty() && hash.bytes().all(|b| b.is_ascii_hexdigit()))
+        .then_some(name)
 }
 
 /// The gem whose directory `cwd` is in: the `<name>` of the last
@@ -708,6 +724,19 @@ mod tests {
             package_of(&p("/w/target/debug/build/openssl-sys-1a2b3c/build-script-build", "/w")).as_deref(),
             Some("crate:openssl-sys")
         );
+        assert_eq!(
+            package_of(&p("/w/target/debug/build/my-crate-1a2b3c/build-script-main", "/w")).as_deref(),
+            Some("crate:my-crate")
+        );
+        assert_eq!(package_of(&p("/w/target/debug/my-crate-1a2b3c/build-script-main", "/w")), None);
+        assert_eq!(package_of(&p("/w/target/debug/build/my-crate-1a2b3c/build-script-", "/w")), None);
+        assert_eq!(package_of(&p("/w/target/debug/build/other/build-script-main", "/w")), None);
+        assert_eq!(package_of(&p("/w/build/not-a-crate/build-script-main", "/w")), None);
+        assert_eq!(
+            package_of(&p("/w/target/debug/build/my-crate/d1d83c4336e0f6a9/out/build_script_main", "/w")).as_deref(),
+            Some("crate:my-crate")
+        );
+        assert_eq!(package_of(&p("/w/other/my-crate/d1d83c4336e0f6a9/out/build_script_main", "/w")), None);
         // RubyGems, from a real `gem install bcrypt` with Ruby 3.3.
         let gems = "/home/sam/.local/share/gem/ruby/3.3.0/gems";
         assert_eq!(
